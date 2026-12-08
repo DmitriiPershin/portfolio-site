@@ -315,3 +315,9 @@ Decision: switch only AI Workflow to its existing vertical sequence when the ava
 Decision: use exact Figma634:681 favicon and634:682 OG frame exports,with text outlined in SVG. Generate PNG32/180favicon variants and1280×630OG locally from those SVGs; never use an MCP reference screenshot as a runtime asset. Keep the provided black/purple composition in both website themes.
 
 Decision: server-render localized portfolio/CV share titles and descriptions,with Open Graph/Twitter image metadata and explicit-language canonical URLs on pershindmitrii.com. Client language changes reuse the same copy source,`src/lib/social.ts`; unsupported browser languages retain the existing English fallback. Copy focuses on AI-assisted design,design systems,fintech and around20years of design experience,as requested by Dmitrii.
+
+### 2026-12-08 - Use the URL to select portfolio language
+
+Decision: maintain one app and deployment at `pershindmitrii.com`, with independently shareable `/ru` and `/en` links and matching CV paths. Remove the language control so a recipient sees the intended version, regardless of browser settings or previous visits.
+
+Compatibility: `/` and `/cv` redirect using existing preferences and default to English; `?lang=` still works on those legacy routes. Existing PDF files and their public URLs are unchanged.

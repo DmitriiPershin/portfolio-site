@@ -1,4 +1,5 @@
 ---
+const language = Astro.locals.language;
 import GlowIcon from "./GlowIcon.astro";
 import DisplayHeading from "./DisplayHeading.astro";
 
@@ -71,7 +72,7 @@ const softMobileRows = [
     <div class="skill-chips skill-chips--hard skill-chips--desktop" data-reveal="copy">
       {hardSkills.map(([ru, en]) => (
         <span class="skill-chip interactive-card">
-          <span data-locale="ru">{ru}</span><span data-locale="en" hidden>{en}</span>
+          {language === "ru" && <span data-locale="ru">{ru}</span>}{language === "en" && <span data-locale="en">{en}</span>}
         </span>
       ))}
     </div>
@@ -80,7 +81,7 @@ const softMobileRows = [
         <div class="skill-chip-row">
           {row.map(([ru, en]) => (
             <span class="skill-chip interactive-card">
-              <span data-locale="ru">{ru}</span><span data-locale="en" hidden>{en}</span>
+              {language === "ru" && <span data-locale="ru">{ru}</span>}{language === "en" && <span data-locale="en">{en}</span>}
             </span>
           ))}
         </div>
@@ -95,7 +96,7 @@ const softMobileRows = [
     <div class="skill-chips skill-chips--soft skill-chips--desktop" data-reveal="copy">
       {softSkills.map(([ru, en]) => (
         <span class:list={["skill-chip", "interactive-card", ru.startsWith("Мышление:") && "skill-chip--thinking"]}>
-          <span data-locale="ru">{ru}</span><span data-locale="en" hidden>{en}</span>
+          {language === "ru" && <span data-locale="ru">{ru}</span>}{language === "en" && <span data-locale="en">{en}</span>}
         </span>
       ))}
     </div>
@@ -104,7 +105,7 @@ const softMobileRows = [
         <div class="skill-chip-row">
           {row.map(([ru, en]) => (
             <span class:list={["skill-chip", "interactive-card", ru.startsWith("Мышление:") && "skill-chip--thinking"]}>
-              <span data-locale="ru">{ru}</span><span data-locale="en" hidden>{en}</span>
+              {language === "ru" && <span data-locale="ru">{ru}</span>}{language === "en" && <span data-locale="en">{en}</span>}
             </span>
           ))}
         </div>

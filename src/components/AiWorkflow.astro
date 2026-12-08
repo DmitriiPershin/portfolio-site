@@ -1,4 +1,5 @@
 ---
+const language = Astro.locals.language;
 import GlowIcon from "./GlowIcon.astro";
 import DisplayHeading from "./DisplayHeading.astro";
 import WorkflowRoute from "./WorkflowRoute.astro";
@@ -28,8 +29,8 @@ const tools = [
       <DisplayHeading text="AI WORKFLOW" mobileLines={["AI", "WORK", "FLOW"]} tone="blue" nodeId="358:645" />
     </div>
     <p class="section-headline localized-copy" data-reveal="copy" data-node-id="358:646">
-      <span data-locale="ru">Создал AI ферму по производству стилей, <br />иллюстраций, фонов и иконок</span>
-      <span data-locale="en" hidden>Built an AI farm for producing styles, <br />illustrations, backgrounds and icons</span>
+      {language === "ru" && <span data-locale="ru">Создал AI ферму по производству стилей, <br />иллюстраций, фонов и иконок</span>}
+      {language === "en" && <span data-locale="en">Built an AI farm for producing styles, <br />illustrations, backgrounds and icons</span>}
     </p>
   </div>
 
@@ -47,12 +48,12 @@ const tools = [
 
       <div class="workflow-grid">
         <article class="workflow-context workflow-card interactive-card" data-workflow-node="context" data-node-id="358:649">
-          <h3><span data-locale="ru">Контекст клиента</span><span data-locale="en" hidden>Client context</span></h3>
+          <h3>{language === "ru" && <span data-locale="ru">Контекст клиента</span>}{language === "en" && <span data-locale="en">Client context</span>}</h3>
           <div class="workflow-inputs" data-node-id="358:651">
             {inputs.map((input) => (
               <div class="workflow-input" data-workflow-input data-node-id={input.nodeId}>
                 <img src={input.icon} alt="" width="60" height="60" />
-                <span data-locale="ru">{input.ru}</span><span data-locale="en" hidden>{input.en}</span>
+                {language === "ru" && <span data-locale="ru">{input.ru}</span>}{language === "en" && <span data-locale="en">{input.en}</span>}
               </div>
             ))}
           </div>
@@ -74,12 +75,12 @@ const tools = [
     <div class="workflow-scene workflow-scene--mobile">
       <div class="workflow-mobile-sequence">
         <article class="workflow-context workflow-card interactive-card" data-mobile-workflow-node="context">
-          <h3><span data-locale="ru">Контекст клиента</span><span data-locale="en" hidden>Client context</span></h3>
+          <h3>{language === "ru" && <span data-locale="ru">Контекст клиента</span>}{language === "en" && <span data-locale="en">Client context</span>}</h3>
           <div class="workflow-inputs">
             {inputs.map((input) => (
               <div class="workflow-input" data-mobile-workflow-input>
                 <img src={input.icon} alt="" width="40" height="40" />
-                <span data-locale="ru">{input.ru}</span><span data-locale="en" hidden>{input.en}</span>
+                {language === "ru" && <span data-locale="ru">{input.ru}</span>}{language === "en" && <span data-locale="en">{input.en}</span>}
               </div>
             ))}
           </div>
@@ -87,7 +88,7 @@ const tools = [
 
         <div class="mobile-flow mobile-flow--1" data-mobile-flow aria-hidden="true">
           <span class="mobile-flow__track">
-            <span class="mobile-flow-label"><span data-locale="ru">Контекст</span><span data-locale="en" hidden>Context</span></span>
+            <span class="mobile-flow-label">{language === "ru" && <span data-locale="ru">Контекст</span>}{language === "en" && <span data-locale="en">Context</span>}</span>
           </span>
         </div>
         <article class="workflow-tool workflow-card interactive-card" data-mobile-workflow-node="claude-context">
@@ -95,7 +96,7 @@ const tools = [
         </article>
         <div class="mobile-flow mobile-flow--1" data-mobile-flow aria-hidden="true">
           <span class="mobile-flow__track">
-            <span class="mobile-flow-label"><span data-locale="ru">Интерпретация контекста</span><span data-locale="en" hidden>Context interpretation</span></span>
+            <span class="mobile-flow-label">{language === "ru" && <span data-locale="ru">Интерпретация контекста</span>}{language === "en" && <span data-locale="en">Context interpretation</span>}</span>
           </span>
         </div>
         <article class="workflow-tool workflow-card interactive-card" data-mobile-workflow-node="magnific">
@@ -103,7 +104,7 @@ const tools = [
         </article>
         <div class="mobile-flow mobile-flow--1" data-mobile-flow aria-hidden="true">
           <span class="mobile-flow__track">
-            <span class="mobile-flow-label"><span data-locale="ru">Стили</span><span data-locale="en" hidden>Styles</span></span>
+            <span class="mobile-flow-label">{language === "ru" && <span data-locale="ru">Стили</span>}{language === "en" && <span data-locale="en">Styles</span>}</span>
           </span>
         </div>
         <article class="workflow-tool workflow-card interactive-card" data-mobile-workflow-node="claude-style">

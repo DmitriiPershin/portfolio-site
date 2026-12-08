@@ -1,7 +1,7 @@
 export type Language = 'en' | 'ru';
 export const LANGUAGE_KEY = 'portfolio-language';
-// Legacy versions wrote LANGUAGE_KEY even without a user selection.
-const MANUAL_LANGUAGE_KEY = 'portfolio-language-choice';
+export const isLanguage = (value: string | undefined): value is Language => value === 'en' || value === 'ru';
+export const portfolioPath = (language: Language, cv = false) => `/${language}${cv ? '/cv' : ''}`;
 const supported = (value: string | null | undefined): Language | undefined => {
   const code=value?.trim().toLowerCase().split('-')[0];return code==='en'||code==='ru'?code:undefined;
 };
@@ -15,12 +15,16 @@ export function requestLanguage(request:Request,cookie?:string):Language {
   }).filter(entry=>Number.isFinite(entry.q)&&entry.q>0).sort((a,b)=>b.q-a.q||a.index-b.index).map(entry=>entry.code);
   return resolveLanguage(new URL(request.url).searchParams.get('lang'),cookie,languages);
 }
-export function clientLanguage():Language {
-  let saved:string|null=null;try{saved=localStorage.getItem(MANUAL_LANGUAGE_KEY);}catch{}
-  const cookie=document.cookie.split('; ').find(item=>item.startsWith(LANGUAGE_KEY+'='))?.split('=')[1];
-  return resolveLanguage(new URL(location.href).searchParams.get('lang'),cookie||saved,navigator.languages?.length?navigator.languages:[navigator.language]);
-}
-export function saveLanguage(language:Language){
-  try{localStorage.setItem(MANUAL_LANGUAGE_KEY,language);localStorage.setItem(LANGUAGE_KEY,language);}catch{}
-  document.cookie=`${LANGUAGE_KEY}=${language}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol==='https:'?'; Secure':''}`;
+export function legacyLocaleRedirect(request: Request, cookie?: string, cv = false) {
+  const search = new URL(request.url).searchParams;
+  search.delete('lang');
+  const query = search.toString();
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: portfolioPath(requestLanguage(request, cookie), cv) + (query ? `?${query}` : ''),
+      Vary: 'Accept-Language, Cookie',
+      'Cache-Control': 'private, no-store',
+    },
+  });
 }

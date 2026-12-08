@@ -1,4 +1,7 @@
-<button class="avatar-button" type="button" aria-label="Открыть контакты" aria-expanded="false" aria-controls="contact-overlay" data-contact-toggle>
+---
+const ru = Astro.locals.language === "ru";
+---
+<button class="avatar-button" type="button" aria-label={ru ? "Открыть контакты" : "Open contacts"} aria-expanded="false" aria-controls="contact-overlay" data-contact-toggle>
   <span class="avatar-button__photo-shell">
     <img class="avatar-button__photo" src="/assets/avatar.png" alt="Dmitrii Pershin" width="198" height="198" />
   </span>

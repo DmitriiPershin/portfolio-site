@@ -1,27 +1,27 @@
 ---
-import SiteMenu from "../components/SiteMenu.astro";
-import {cvPdfFilename} from "../lib/cv-pdf";
-import LanguageOverlay from "../components/LanguageOverlay.astro";
-import CvActions from "../components/CvActions.astro";
-import SiteHeader from "../components/SiteHeader.astro";
-import AvatarButton from "../components/AvatarButton.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import en from "../data/cv.json";
-import ru from "../data/cv-ru.json";
-import pdfManifest from "../data/cv-pdf-manifest.json";
-import CloseIcon from "../components/CloseIcon.astro";
-import ContactOverlay from "../components/ContactOverlay.astro";
-import MorphLabel from "../components/MorphLabel.astro";
+import SiteMenu from "../../components/SiteMenu.astro";
+import {cvPdfFilename} from "../../lib/cv-pdf";
+import CvActions from "../../components/CvActions.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import AvatarButton from "../../components/AvatarButton.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import en from "../../data/cv.json";
+import ru from "../../data/cv-ru.json";
+import pdfManifest from "../../data/cv-pdf-manifest.json";
+import CloseIcon from "../../components/CloseIcon.astro";
+import ContactOverlay from "../../components/ContactOverlay.astro";
+import MorphLabel from "../../components/MorphLabel.astro";
+import {portfolioPath} from "../../lib/language";
+import {SITE_ORIGIN} from "../../lib/social";
 const lang = Astro.locals.language;
 const theme = Astro.url.searchParams.get("theme") === "light" ? "light" : "dark";
 const viewParam = Astro.url.searchParams.get("view");
 const view = viewParam === "pdf-desktop" ? "desktop" : viewParam === "pdf-mobile" ? "mobile" : undefined;
 const cv = lang === "ru" ? ru : en;
-const labels = lang === "ru" ? {download:"Скачать PDF ↓",portfolio:"Портфолио →",contact:"Контакт",experience:"Опыт",earlier:"Ранний опыт",focus:"Фокус",capabilities:"Навыки",independent:"Свой продукт",career:"Начало карьеры",education:"Образование",project:"Посмотреть проект →",menu:"Открыть навигацию",language:"Выбрать язык",light:"Включить светлую тему",dark:"Включить тёмную тему",close:"Закрыть",pdfTitle:"Скачать CV",pending:"Макеты PDF на согласовании. Скачивание появится после утверждения.",pdfState:`${theme === "dark" ? "Тёмная" : "Светлая"} тема · Русский`} : {download:"Download PDF ↓",portfolio:"View portfolio →",contact:"Contact",experience:"Experience",earlier:"Earlier experience",focus:"Focus",capabilities:"Capabilities",independent:"Independent product",career:"Earlier career",education:"Education",project:"View project →",menu:"Open navigation",language:"Choose language",light:"Switch to light theme",dark:"Switch to dark theme",close:"Close",pdfTitle:"Download CV",pending:"PDF layouts are under review. Downloads will be available after approval.",pdfState:`${theme === "dark" ? "Dark" : "Light"} theme · English`};
+const labels = lang === "ru" ? {download:"Скачать PDF ↓",portfolio:"Портфолио →",contact:"Контакт",experience:"Опыт",earlier:"Ранний опыт",focus:"Фокус",capabilities:"Навыки",independent:"Свой продукт",career:"Начало карьеры",education:"Образование",project:"Посмотреть проект →",menu:"Открыть навигацию",light:"Включить светлую тему",dark:"Включить тёмную тему",close:"Закрыть",pdfTitle:"Скачать CV",pending:"Макеты PDF на согласовании. Скачивание появится после утверждения.",pdfState:`${theme === "dark" ? "Тёмная" : "Светлая"} тема · Русский`} : {download:"Download PDF ↓",portfolio:"View portfolio →",contact:"Contact",experience:"Experience",earlier:"Earlier experience",focus:"Focus",capabilities:"Capabilities",independent:"Independent product",career:"Earlier career",education:"Education",project:"View project →",menu:"Open navigation",light:"Switch to light theme",dark:"Switch to dark theme",close:"Close",pdfTitle:"Download CV",pending:"PDF layouts are under review. Downloads will be available after approval.",pdfState:`${theme === "dark" ? "Dark" : "Light"} theme · English`};
 const recent = cv.experience.slice(0, 2);
 const earlier = cv.experience.slice(2);
-const preferenceURL = (nextLang=lang,nextTheme=theme) => `/cv?lang=${nextLang}&theme=${nextTheme}`;
-const portfolio = view ? "https://pershindmitrii.com/" : "/";
+const portfolio = `${view ? SITE_ORIGIN : ""}${portfolioPath(lang)}`;
 const variants = pdfManifest.variants as Record<string, {url:string}>;
 const pdfURL = (layout:string) => pdfManifest.approved ? variants[`${lang}-${theme}-${layout}`]?.url : undefined;
 ---
@@ -56,7 +56,6 @@ const pdfURL = (layout:string) => pdfManifest.approved ? variants[`${lang}-${the
     </div>
     {view && <footer class="cv-footer" id="cv-contact" data-node-id="586:80"><CvActions view={view} contact={cv.contact} portfolio={portfolio} labels={labels} placement="footer" /></footer>}
   </main>
-  <LanguageOverlay cv lang={lang} />
   <SiteMenu cv lang={lang} theme={theme} />
   <div class="language-overlay pdf-overlay" id="cv-pdf-dialog" aria-hidden="true" tabindex="-1" data-pdf-overlay data-node-id="633:668">
     <button class="overlay-close" type="button" aria-label={labels.close} data-pdf-close><CloseIcon /></button>
@@ -69,6 +68,6 @@ const pdfURL = (layout:string) => pdfManifest.approved ? variants[`${lang}-${the
   </div>
   {!view && <AvatarButton />}
   <ContactOverlay />
-  <noscript><p class="cv-nojs">{labels.language}: <a href={preferenceURL("en")}>English</a> · <a href={preferenceURL("ru")}>Русский</a> · <a href={pdfURL("desktop")} download={cvPdfFilename(lang,"desktop")}>desktop pdf</a> · <a href={pdfURL("mobile")} download={cvPdfFilename(lang,"mobile")}>mobile pdf</a></p></noscript>
-  <script>import { initCvNavigation } from "../scripts/cv-navigation"; initCvNavigation(); import { initCvControls } from "../scripts/cv-controls"; initCvControls();</script>
+  <noscript><p class="cv-nojs"><a href={pdfURL("desktop")} download={cvPdfFilename(lang,"desktop")}>desktop pdf</a> · <a href={pdfURL("mobile")} download={cvPdfFilename(lang,"mobile")}>mobile pdf</a></p></noscript>
+  <script>import { initCvNavigation } from "../../scripts/cv-navigation"; initCvNavigation(); import { initCvControls } from "../../scripts/cv-controls"; initCvControls();</script>
 </BaseLayout>

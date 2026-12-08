@@ -1,4 +1,5 @@
 ---
+const language = Astro.locals.language;
 import GlowIcon from "./GlowIcon.astro";
 import DisplayHeading from "./DisplayHeading.astro";
 ---
@@ -14,19 +15,19 @@ import DisplayHeading from "./DisplayHeading.astro";
     </div>
 
     <p class="section-headline focus__headline localized-copy" data-reveal="copy" data-node-id="358:535">
-      <span data-locale="ru">Сделал дизайн-систему и внедрил AI <br />для брендирования white-label продукта</span>
-      <span data-locale="en" hidden>Built a design system and introduced AI <br />for white-label product branding</span>
+      {language === "ru" && <span data-locale="ru">Сделал дизайн-систему и внедрил AI <br />для брендирования white-label продукта</span>}
+      {language === "en" && <span data-locale="en">Built a design system and introduced AI <br />for white-label product branding</span>}
     </p>
 
     <div class="focus__body" data-reveal="copy" data-node-id="358:536">
-      <div data-locale="ru">
+      {language === "ru" && <div data-locale="ru">
         <p>Около 20 лет занимаюсь дизайном.<br class="focus__mobile-break" /> За это время сменил 6 компаний.</p>
         <p>С марта 2022 работаю в Premium Exchanger на позиции Senior Product Designer.</p>
-      </div>
-      <div data-locale="en" hidden>
+      </div>}
+      {language === "en" && <div data-locale="en">
         <p>I have worked in design for almost 20 years across six companies.</p>
         <p>Since March 2022, I have been a Senior Product Designer at Premium Exchanger.</p>
-      </div>
+      </div>}
     </div>
   </div>
 </section>

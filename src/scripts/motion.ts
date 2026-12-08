@@ -1,13 +1,9 @@
-import {clientLanguage,saveLanguage} from "../lib/language";
-import {updateSocialMetadata} from "../lib/social";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motionEase, motionNumber, motionSeconds } from "./motion-tokens";
 import { initCardBorders } from "./borders";
 
 gsap.registerPlugin(ScrollTrigger);
-
-type Language = "ru" | "en";
 
 const select = <T extends Element>(selector: string, scope: ParentNode = document) =>
   scope.querySelector<T>(selector);
@@ -20,7 +16,7 @@ const readMotionNumber = (name: string, fallback: number) => {
 };
 
 export function initOverlays() {
-  const kinds = ['menu', 'language', 'contact', 'pdf'] as const;
+  const kinds = ['menu', 'contact', 'pdf'] as const;
   let opener: HTMLElement | null = null;
   const closeAll = (restoreFocus = false) => {
     for (const kind of kinds) {
@@ -53,7 +49,7 @@ export function initOverlays() {
       if (target?.closest(`[data-${kind}-close]`)) { closeAll(true); return; }
     }
     if (target?.closest('[data-menu-current]')) {event.preventDefault();closeAll(true);return;}
-    if (target?.closest('[data-menu-overlay] a, [data-language-option]')) closeAll();
+    if (target?.closest('[data-menu-overlay] a')) closeAll();
   });
   document.addEventListener('keydown', event => {
     const overlay = select<HTMLElement>(kinds.map(kind=>`[data-${kind}-overlay][aria-hidden="false"]`).join(','));
@@ -67,37 +63,6 @@ export function initOverlays() {
     }
   });
   window.addEventListener('pageshow', () => closeAll());
-}
-
-function initLanguage() {
-  const toggle = select<HTMLButtonElement>("[data-language-toggle]");
-  const options = selectAll<HTMLButtonElement>("[data-language-option]");
-  if (!toggle) return;
-
-  let language: Language = clientLanguage();
-
-  const apply = (next: Language) => {
-    language = next;
-    document.documentElement.lang = next;
-    selectAll<HTMLElement | SVGElement>("[data-locale]").forEach((element) => {
-      element.toggleAttribute("hidden", element.dataset.locale !== next);
-    });
-    toggle.setAttribute("aria-label", next === "ru" ? "Открыть выбор языка" : "Open language selector");
-    options.forEach((option) => option.setAttribute("aria-pressed", String(option.dataset.languageOption === next)));
-    const menuButton = select<HTMLButtonElement>("[data-menu-toggle]");
-    const contactButton = select<HTMLButtonElement>("[data-contact-toggle]");
-    if (menuButton) menuButton.setAttribute("aria-label", next === "ru" ? "Открыть меню" : "Open menu");
-    if (contactButton) contactButton.setAttribute("aria-label", next === "ru" ? "Открыть контакты" : "Open contacts");
-    updateSocialMetadata(next);
-    ScrollTrigger.refresh();
-  };
-
-  options.forEach((option) => option.addEventListener("click", () => {
-    const next = option.dataset.languageOption;
-    if (next === "ru" || next === "en") {saveLanguage(next);apply(next);}
-  }));
-  apply(language);
-
 }
 
 function initScrollVisibility() {
@@ -257,7 +222,6 @@ export function initTypeCrossfades() {
       }
     };
     ["pointerenter", "pointerleave", "focus", "blur"].forEach((event) => control.addEventListener(event, update));
-    if(control.hasAttribute('data-language-option'))new MutationObserver(update).observe(control,{attributes:true,attributeFilter:['aria-pressed']});
     update();
     window.addEventListener("pagehide", () => cancelAnimationFrame(frame), { once: true });
   });
@@ -611,7 +575,6 @@ function initWorkflowReveals() {
 
 export async function initPortfolioMotion() {
   initOverlays();
-  initLanguage();
   initDetails();
   initScrollVisibility();
   await Promise.allSettled([

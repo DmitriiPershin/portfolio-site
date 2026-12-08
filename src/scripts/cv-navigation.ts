@@ -40,7 +40,7 @@ export function initCvNavigation() {
     return {x:(document.documentElement.clientWidth-width)/2,y:token(innerWidth<=640?'--portfolio-logo-mobile-top':'--portfolio-logo-top'),width};
   };
   const arrive=async()=>{
-    if(location.pathname!=='/')return;
+    if(!document.documentElement.hasAttribute('data-portfolio'))return;
     if(location.hash){try{sessionStorage.removeItem(returnKey);}catch{}delete document.documentElement.dataset.routeArrival;return;}
     let stored:Arrival|null=null;
     try{stored=JSON.parse(sessionStorage.getItem(returnKey)||'null');sessionStorage.removeItem(returnKey);}catch{}
@@ -55,7 +55,7 @@ export function initCvNavigation() {
     flight(hero,stored,target,()=>{reset();revealHeroRole();delete document.documentElement.dataset.routeArrival;});
   };
   window.addEventListener('pageshow',()=>{reset();void arrive();});
-  window.addEventListener('pagehide',()=>{if(location.pathname==='/cv'&&!explicitReturn)saveReturn(false);});
+  window.addEventListener('pagehide',()=>{if(document.documentElement.hasAttribute('data-cv-theme')&&!explicitReturn)saveReturn(false);});
   if(document.readyState==='complete')void arrive();
   document.addEventListener('click',async event=>{
     const target=event.target instanceof Element?event.target:null;

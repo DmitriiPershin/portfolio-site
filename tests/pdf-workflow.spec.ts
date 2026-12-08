@@ -4,7 +4,7 @@ test('workflow stays connected across narrow desktop widths in both languages',a
  test.skip(testInfo.project.name!=='chromium','One width matrix covers the shared CSS container query');test.setTimeout(90_000);
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const lang of ['en','ru'])for(const width of [320,390,640,641,768,900,1024,1200,1247,1248,1280,1440]){
-  await page.setViewportSize({width,height:900});await page.goto(`/?lang=${lang}`);await page.locator('html[data-motion]').waitFor();
+  await page.setViewportSize({width,height:900});await page.goto(`/${lang}`);await page.locator('html[data-motion]').waitFor();
   const stageWidth=await page.locator('.workflow-stage').evaluate(el=>el.getBoundingClientRect().width);
   const compact=stageWidth<1152;
   await expect(page.locator(`.workflow-scene--${compact?'mobile':'desktop'}`)).toBeVisible();await expect(page.locator(`.workflow-scene--${compact?'desktop':'mobile'}`)).toBeHidden();
@@ -31,7 +31,7 @@ test('workflow stays connected across narrow desktop widths in both languages',a
 });
 
 test('workflow can switch layout during reading without a reload or missing animation',async({page})=>{
- await page.setViewportSize({width:1440,height:900});await page.goto('/');await page.locator('html[data-motion="full"]').waitFor();await page.locator('.workflow-stage').scrollIntoViewIfNeeded();
+ await page.setViewportSize({width:1440,height:900});await page.goto('/en');await page.locator('html[data-motion="full"]').waitFor();await page.locator('.workflow-stage').scrollIntoViewIfNeeded();
  const documentId=await page.evaluate(()=>performance.timeOrigin);
  await page.setViewportSize({width:1024,height:900});await expect(page.locator('.workflow-scene--mobile')).toBeVisible();await expect(page.locator('[data-mobile-workflow-node="frontend"]')).toHaveCSS('opacity','1');
  await page.setViewportSize({width:1440,height:900});await expect(page.locator('.workflow-scene--desktop')).toBeVisible();await expect(page.locator('.workflow-route--context')).toHaveCSS('opacity','1');
@@ -41,7 +41,7 @@ test('workflow can switch layout during reading without a reload or missing anim
 test('PDF format overlay follows Figma typography, fits the viewport and keeps variant downloads',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});const mobile=page.viewportSize()!.width<=640;
  for(const lang of ['en','ru'])for(const theme of ['dark','light']){
-  await page.goto(`/cv?lang=${lang}&theme=${theme}`);await page.locator('html[data-cv-controls-ready]').waitFor();await page.locator('[data-pdf-download]').click();
+  await page.goto(`/${lang}/cv?theme=${theme}`);await page.locator('html[data-cv-controls-ready]').waitFor();await page.locator('[data-pdf-download]').click();
   const overlay=page.locator('[data-pdf-overlay]'),dialog=overlay.locator('.language-dialog');await expect(overlay).toHaveAttribute('aria-hidden','false');
   const r=(await dialog.boundingBox())!;expect(r.x+r.width/2).toBeCloseTo(page.viewportSize()!.width/2,0);expect(r.y+r.height/2).toBeCloseTo(page.viewportSize()!.height/2,0);
   const labels=overlay.locator('.morph-label__base:visible');expect(await labels.allTextContents()).toEqual(mobile?['desktop','mobile']:['dEsktOp','mObile']);
@@ -58,7 +58,7 @@ test('PDF format overlay follows Figma typography, fits the viewport and keeps v
 });
 
 test('compact workflow is complete without JavaScript at a tablet width',async({browser,baseURL})=>{
- const context=await browser.newContext({baseURL,viewport:{width:1024,height:768},javaScriptEnabled:false});const page=await context.newPage();await page.goto('/?lang=en');
+ const context=await browser.newContext({baseURL,viewport:{width:1024,height:768},javaScriptEnabled:false});const page=await context.newPage();await page.goto('/en');
  await expect(page.locator('.workflow-scene--mobile')).toBeVisible();await expect(page.locator('.workflow-scene--desktop')).toBeHidden();
  await expect(page.locator('[data-mobile-workflow-node="frontend"]')).toBeVisible();await expect(page.locator('.workflow-scene--mobile .workflow-input')).toHaveCount(4);await context.close();
 });

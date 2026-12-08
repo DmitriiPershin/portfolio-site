@@ -6,7 +6,7 @@ test('CV from a lower section fades in one logo before settling into its final s
   const el=document.querySelector('.cv-route-transition__logo');if(!el)return;const r=el.getBoundingClientRect();
   sessionStorage.setItem('lower-flight-final',JSON.stringify({x:r.x,y:r.y,width:r.width,height:r.height,opacity:getComputedStyle(el).opacity}));
  }));
- await page.goto('/');await page.waitForFunction(()=>document.documentElement.dataset.motion==='full');
+ await page.goto('/en');await page.waitForFunction(()=>document.documentElement.dataset.motion==='full');
  await page.evaluate(()=>scrollTo({top:1800,behavior:'instant'}));await page.waitForTimeout(200);
  await page.evaluate(()=>scrollTo({top:1650,behavior:'instant'}));
  await expect(page.locator('[data-cv-link]')).toBeVisible();
@@ -29,11 +29,11 @@ test('CV from a lower section fades in one logo before settling into its final s
  for(const key of ['x','y','width','height'] as const)expect(final[key]).toBeCloseTo(actual![key],0);expect(final.opacity).toBe('1');
 });
 
-test('CV actions keep the soft-skill contour after theme and language changes',async({page})=>{
- await page.goto('/cv');await page.locator('html[data-cv-controls-ready]').waitFor();await page.evaluate(()=>document.fonts.ready);await expect(page.locator('.cv-profile .cv-actions')).toHaveCSS('opacity','1');
+test('CV actions keep the soft-skill contour in both locale routes and themes',async({page})=>{
  const action=page.locator('.cv-profile .cv-action[data-portfolio-link]');
  for(const translated of [false,true]){
-  if(translated){await page.locator('[data-language-toggle]').click();await page.locator('[data-language-option="ru"]').click();await expect(page.locator('html')).toHaveAttribute('lang','ru');await page.locator('.cv-control--theme').click();await expect(page.locator('html')).toHaveAttribute('data-cv-theme','light');}
+  await page.goto(translated ? '/ru/cv?theme=light' : '/en/cv');await page.locator('html[data-cv-controls-ready]').waitFor();await page.evaluate(()=>document.fonts.ready);
+  await expect(page.locator('.cv-profile .cv-actions')).toHaveCSS('opacity','1');
   await expect(action).toBeVisible();const stroke=action.locator(':scope > .card-border');await expect(stroke).toHaveCount(1);await expect(stroke).toHaveAttribute('data-stroke-width','1');
   await expect(page.locator('.cv-profile [data-pdf-download]')).toBeVisible();
   const bounds=await action.boundingBox();const before=await action.evaluate(el=>getComputedStyle(el).getPropertyValue('--glow-angle'));

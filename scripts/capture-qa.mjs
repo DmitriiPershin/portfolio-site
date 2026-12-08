@@ -16,7 +16,7 @@ for (const viewport of [
     colorScheme: "dark",
   });
   const page = await context.newPage();
-  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.goto(new URL("/ru", baseURL).href, { waitUntil: "networkidle" });
   await page.addStyleTag({ content: "astro-dev-toolbar { display: none !important; }" });
   await page.screenshot({ path: `${outputDir}/${viewport.name}-initial-viewport.png`, animations: "disabled" });
   await page.screenshot({
@@ -44,7 +44,6 @@ for (const viewport of [
 
   for (const [name, toggle, overlay, close] of [
     ["menu", "[data-menu-toggle]", "[data-menu-overlay]", "[data-menu-close]"],
-    ["language", "[data-language-toggle]", "[data-language-overlay]", "[data-language-close]"],
     ["contact", "[data-contact-toggle]", "[data-contact-overlay]", "[data-contact-close]"],
   ]) {
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -66,8 +65,7 @@ for (const viewport of [
     });
   }
   if (viewport.width > 640) {
-    await page.locator("[data-language-toggle]").click();
-    await page.locator("[data-language-option='en']").click();
+    await page.goto(new URL("/en", baseURL).href);
     await page.locator("#ai-workflow").screenshot({ path: `${outputDir}/${viewport.name}-ai-workflow-en.png` });
   }
   await context.close();
@@ -79,7 +77,7 @@ const motionContext = await browser.newContext({
   colorScheme: "dark",
 });
 const motionPage = await motionContext.newPage();
-await motionPage.goto(baseURL, { waitUntil: "networkidle" });
+await motionPage.goto(new URL("/ru", baseURL).href, { waitUntil: "networkidle" });
 await motionPage.addStyleTag({ content: "astro-dev-toolbar { display: none !important; }" });
 const motionCard = motionPage.locator("#process-ai .process-card").first();
 await motionCard.scrollIntoViewIfNeeded();
@@ -94,7 +92,7 @@ await motionContext.close();
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const context = await browser.newContext({ viewport, reducedMotion: "no-preference" });
   const page = await context.newPage();
-  await page.goto(baseURL, { waitUntil: "domcontentloaded" });
+  await page.goto(new URL("/ru", baseURL).href, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.dataset.motion === "full");
   await page.waitForTimeout(350);
   await page.screenshot({ path: `${outputDir}/hero-${viewport.width}-revealing.png` });
@@ -108,7 +106,7 @@ const hoverContext = await browser.newContext({
   reducedMotion: "no-preference",
 });
 const hoverPage = await hoverContext.newPage();
-await hoverPage.goto(baseURL, { waitUntil: "networkidle" });
+await hoverPage.goto(new URL("/ru", baseURL).href, { waitUntil: "networkidle" });
 for (const [name, cardSelector, iconSelector] of [
   ["process", ".process-card", ".process-card__logo"],
   ["workflow", ".workflow-card:has(.app-icon-frame)", ".app-icon-frame"],

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import {portfolioPath} from "../lib/language";
 import {socialMetadata, SOCIAL_IMAGE} from "../lib/social";
 
 interface Props {
@@ -9,17 +10,20 @@ interface Props {
 }
 
 const { lang = Astro.locals.language || "en", cvTheme, cvView } = Astro.props;
-const social = socialMetadata(lang, Astro.url.pathname === "/cv");
+const isCv = cvTheme !== undefined;
+const social = socialMetadata(lang, isCv);
 ---
 
 <!doctype html>
-<html lang={lang} data-cv-theme={cvTheme} data-cv-view={cvView}>
+<html lang={lang} data-portfolio={!isCv ? "" : undefined} data-cv-theme={cvTheme} data-cv-view={cvView}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="theme-color" content={cvTheme === "light" ? "#f6f4ff" : "#000000"} />
     <meta name="description" content={social.description} />
     <link rel="canonical" href={social.url} />
+    <link rel="alternate" hreflang="en" href={new URL(portfolioPath("en", isCv), social.url).href} />
+    <link rel="alternate" hreflang="ru" href={new URL(portfolioPath("ru", isCv), social.url).href} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Dmitrii Pershin" />
     <meta property="og:title" content={social.title} />
@@ -50,7 +54,7 @@ const social = socialMetadata(lang, Astro.url.pathname === "/cv");
     <title>{social.title}</title>
     <script is:inline>
       document.documentElement.classList.add("motion-enabled");
-      if (location.pathname === "/" && location.hash) document.documentElement.dataset.sectionArrival = "";
+      if (document.documentElement.hasAttribute("data-portfolio") && location.hash) document.documentElement.dataset.sectionArrival = "";
       try { const arrival=JSON.parse(sessionStorage.getItem("portfolio-return") || "null"); if(location.pathname==="/" && !location.hash && arrival && Date.now()-arrival.time<10000) document.documentElement.dataset.routeArrival=""; } catch {}
     </script>
   </head>

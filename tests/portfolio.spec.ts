@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 test.use({locale:"ru-RU"});
 
 test("renders every portfolio section without horizontal overflow", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
 
   await expect(page.getByRole("heading", { name: "Dmitrii Pershin", exact: true })).toBeAttached();
   await expect(page.locator("#focus h2, #hard-skills h2, #soft-skills h2, #ai-workflow h2, #process-ai h2, #theme-builders h2, #interfaces h2, #pet-project h2, #contacts h2")).toHaveCount(9);
@@ -18,48 +18,29 @@ test("page has no runtime console errors", async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/ru");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(150);
   expect(errors).toEqual([]);
 });
 
-test("language switch changes copy and persists the choice", async ({ page }) => {
-  await page.goto("/");
-  const languageButton = page.locator("[data-language-toggle]");
-  await expect(languageButton).toHaveAccessibleName("Открыть выбор языка");
-  await languageButton.click();
-  await expect(page.locator("[data-language-overlay]")).toHaveAttribute("aria-hidden", "false");
-  await page.locator("[data-language-option='en']").click();
-  await expect(page.getByText("Client context", { exact: true }).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByText("Client context", { exact: true }).filter({ visible: true }).first()).toBeVisible();
-});
-
 test("navigation controls follow the intended responsive scroll behaviour", async ({ page }) => {
-  await page.goto("/");
-  const languageButton = page.locator("[data-language-toggle]");
+  await page.goto("/ru");
   const menuButton = page.locator("[data-menu-toggle]");
   const cvLink = page.locator("[data-cv-link]");
-  await expect(languageButton).toBeVisible();
   await expect(cvLink).toBeVisible();
-  await expect(cvLink).toHaveAttribute("href", "/cv");
+  await expect(cvLink).toHaveAttribute("href", "/ru/cv");
   const mobile = (page.viewportSize()?.width ?? 1000) <= 640;
   const cvBounds = await cvLink.boundingBox();
   expect(cvBounds!.y).toBe(mobile ? 20 : 132);
-  expect(cvBounds!.width).toBeGreaterThanOrEqual(64);
+  expect(cvBounds!.width).toBe(mobile ? 48 : 64);
   if (!mobile) expect(cvBounds!.x).toBe((await page.evaluate(()=>document.documentElement.clientWidth)) - 112);
   expect(await menuButton.evaluate((element) => getComputedStyle(element).boxShadow)).toBe("none");
   const menuTop = await menuButton.evaluate((element) => element.getBoundingClientRect().top);
-  const languageTop = await languageButton.evaluate((element) => element.getBoundingClientRect().top);
 
   await page.evaluate(() => window.scrollTo(0, 240));
   expect(await menuButton.evaluate((element) => getComputedStyle(element).position)).toBe((page.viewportSize()?.width ?? 1000) <= 640 ? "relative" : "fixed");
   expect(Math.round(menuTop)).toBe((page.viewportSize()?.width ?? 1000) <= 640 ? 20 : 64);
-  expect(Math.round(languageTop)).toBe((page.viewportSize()?.width ?? 1000) <= 640 ? 20 : 200);
   if ((page.viewportSize()?.width ?? 1000) <= 640) {
     const roleFits = await page.locator(".floating-header__cv").evaluate((element) => element.scrollWidth <= element.clientWidth && getComputedStyle(element).whiteSpace === "nowrap");
     expect(roleFits).toBe(true);
@@ -71,19 +52,17 @@ test("navigation controls follow the intended responsive scroll behaviour", asyn
   } else {
     await expect(page.locator(".floating-header")).toHaveAttribute("data-scroll-hidden", "");
     await expect(menuButton).toHaveCSS("visibility", "hidden");
-    await expect(languageButton).toHaveCSS("visibility", "hidden");
     await expect(cvLink).toHaveCSS("visibility", "hidden");
   }
 
   await page.evaluate(() => window.scrollBy(0, -80));
   await expect(page.locator(".floating-header")).not.toHaveAttribute("data-scroll-hidden", "");
   await expect(menuButton).toHaveCSS("visibility", "visible");
-  await expect(languageButton).toHaveCSS("visibility", "visible");
   await expect(cvLink).toHaveCSS("visibility", "visible");
 });
 
 test("menu is keyboard accessible and contains every section", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   const menuButton = page.locator("[data-menu-toggle]");
   await expect(menuButton).toHaveAccessibleName("Открыть меню");
   await menuButton.focus();
@@ -104,7 +83,7 @@ test("menu is keyboard accessible and contains every section", async ({ page }) 
 });
 
 test("avatar opens contact details", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   const avatar = page.locator("[data-contact-toggle]");
   const status = avatar.locator(".avatar-button__status");
   const photoShell = avatar.locator(".avatar-button__photo-shell");
@@ -142,7 +121,7 @@ test("avatar opens contact details", async ({ page }) => {
 
 test("reduced motion keeps content and joined Figma routes visible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   const frontend = await page.locator(".workflow-scene--mobile").isVisible()
     ? page.locator("[data-mobile-workflow-node='frontend']")
@@ -154,7 +133,7 @@ test("reduced motion keeps content and joined Figma routes visible", async ({ pa
 
 test("desktop hover animates one contour without moving its geometry", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1200, "Desktop hover check");
-  await page.goto("/");
+  await page.goto("/ru");
   const card = page.locator(".interface-metric--3");
   const cursorGlow = page.locator("[data-cursor-glow]");
   await card.scrollIntoViewIfNeeded();
@@ -194,7 +173,7 @@ test("desktop hover animates one contour without moving its geometry", async ({ 
 
 test("Skills hover stays purple and eases into the border highlight", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1200, "Desktop hover timing check");
-  await page.goto("/");
+  await page.goto("/ru");
   const chip = page.locator("#hard-skills .skill-chips--hard .skill-chip").first();
   await chip.scrollIntoViewIfNeeded();
   await page.mouse.move(-1000, -1000);
@@ -225,7 +204,7 @@ test("Skills hover stays purple and eases into the border highlight", async ({ p
 test("desktop Theme Builder and Interfaces cards match Figma geometry", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1200, "Desktop Figma geometry check");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
 
   const speed = page.locator(".theme-metric--desktop");
   const primary = page.locator(".theme-metric--primary");
@@ -259,7 +238,7 @@ test("desktop Theme Builder and Interfaces cards match Figma geometry", async ({
 test("mobile Workflow, Skills and Interfaces match Figma geometry", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1000) > 640, "Mobile Figma geometry check");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
 
   const scene = page.locator(".workflow-scene--mobile");
   const context = scene.locator(".workflow-context");
@@ -308,7 +287,7 @@ test("mobile Workflow, Skills and Interfaces match Figma geometry", async ({ pag
 
 test("Focus, Process and closing contacts follow the Figma formatting", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   const mobile = (page.viewportSize()?.width ?? 1000) <= 640;
   const focusParagraphs = page.locator(".focus__body [data-locale='ru'] p");
   await expect(focusParagraphs).toHaveCount(2);
@@ -350,7 +329,7 @@ test("Focus, Process and closing contacts follow the Figma formatting", async ({
 
 test("mobile details reveal on demand", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1000) > 640, "Mobile-only disclosure");
-  await page.goto("/");
+  await page.goto("/ru");
   const firstCard = page.locator("[data-detail-card]").first();
   const button = firstCard.locator("[data-details-toggle]");
   await expect(firstCard.locator(".process-card__details")).toBeHidden();
@@ -373,7 +352,7 @@ test("mobile details reveal on demand", async ({ page }) => {
 
 test("mobile card borders rotate their gradient with scroll", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1000) > 640, "Mobile-only scroll-linked border motion");
-  await page.goto("/");
+  await page.goto("/ru");
   const card = page.locator(".process-card").first();
   await expect(page.locator("html")).toHaveAttribute("data-scroll-glow", "mobile");
   await expect(card.locator(":scope > .card-border")).toHaveCount(1);
@@ -391,7 +370,7 @@ test("mobile card borders rotate their gradient with scroll", async ({ page }) =
 });
 
 test("pet project uses the verified destinations and exact portfolio font", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator(".pet-card__visual-link")).toHaveAttribute("href", /30mintimer\.com/);
   await expect(page.getByRole("link", { name: /Google Chrome/i })).toHaveAttribute("href", /chromewebstore\.google\.com\/detail\/30-minute-timer/);
   await expect(page.getByRole("link", { name: /30mintimer\.com/i })).toHaveAttribute("href", /30mintimer\.com/);
@@ -402,7 +381,7 @@ test("pet project uses the verified destinations and exact portfolio font", asyn
 test("desktop AI routes, Pet Project and closing section use the latest Figma structure", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1200, "Desktop Figma structure check");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
 
   const routes = page.locator(".workflow-route");
   await expect(routes).toHaveCount(7);
@@ -428,7 +407,7 @@ test("desktop AI routes, Pet Project and closing section use the latest Figma st
 });
 
 test("Joyride headings remain live text and the hero uses the shared SVG", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   const loaded = await page.evaluate(async () => {
     const faces = [
       '16px "Joyride Extended"',
@@ -455,7 +434,7 @@ test("Joyride headings remain live text and the hero uses the shared SVG", async
 
 test("AI context, tool cards and app icons use the exact Figma geometry", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   const compact = await page.locator(".workflow-scene--mobile").isVisible();
   const context = compact
     ? page.locator(".workflow-scene--mobile .workflow-context")
@@ -489,7 +468,7 @@ test("AI context, tool cards and app icons use the exact Figma geometry", async 
 });
 
 test("Theme and Interfaces metrics use live staggered odometer digits", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   const themeNumber = page.locator("#theme-builders [data-rolling-number]");
   await expect(themeNumber.locator(".visually-hidden")).toHaveText("250");
   await expect(themeNumber.locator(".rolling-number__digit")).toHaveCount(3);
@@ -510,7 +489,7 @@ test("health endpoint responds", async ({ request }) => {
 
 test("all cards have one painted border and icon exports have no extra ring", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   const contours = await page.locator(".interactive-card").evaluateAll((cards) => cards.map((card) => ({
     masks: card.querySelectorAll(":scope > .card-border").length,
@@ -528,12 +507,11 @@ test("all cards have one painted border and icon exports have no extra ring", as
 test("AI route translations replace their labels without adding another chip", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) <= 640, "Desktop route labels");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   const labels = page.locator(".workflow-route__label");
   await expect(labels).toHaveCount(3);
   await expect(labels.locator("tspan:not([hidden])")).toHaveText(["Контекст", "Интерпретация контекста", "Стили"]);
-  await page.locator("[data-language-toggle]").click();
-  await page.locator("[data-language-option='en']").click();
+  await page.goto("/en");
   await expect(labels.locator("tspan:not([hidden])")).toHaveText(["Context", "Context interpretation", "Styles"]);
   await expect(page.locator(".workflow-route-translation, .workflow-route path[id$='-Label']")).toHaveCount(0);
 });
@@ -541,12 +519,12 @@ test("AI route translations replace their labels without adding another chip", a
 test("mobile header follows the authored gutter and skill rows fill their width", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1000) > 640, "Mobile alignment");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   const edges = await page.evaluate(() => {
     const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
     const role = bounds(".floating-header__cv");
-    return [bounds("[data-language-toggle]").left - 12,
+    return [
       bounds("[data-menu-toggle]").right - (innerWidth - 12),
       (role.left + role.right) / 2 - window.innerWidth / 2];
   });
@@ -569,7 +547,7 @@ test("mobile header follows the authored gutter and skill rows fill their width"
 test("every desktop menu item fits on a short viewport", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) <= 640, "Desktop menu fitting");
   await page.setViewportSize({ width: 1280, height: 600 });
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "full");
   await page.locator("[data-menu-toggle]").click();
   const bounds = await page.locator(".menu-overlay nav a").evaluateAll((links) => links.map((link) => {
@@ -589,7 +567,7 @@ test("cold font loading waits before the padded hero reveal without layout shift
   let releaseFonts!: () => void;
   const fontGate = new Promise<void>((resolve) => { releaseFonts = resolve; });
   await page.route("**/fonts/*", async (route) => { await fontGate; await route.continue(); });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/ru", { waitUntil: "domcontentloaded" });
   const logo = page.locator("[data-hero-logo]");
   await expect(logo).toHaveCSS("clip-path", "inset(-40px 100% -40px -40px)");
   const before = await logo.boundingBox();
@@ -604,7 +582,7 @@ test("cold font loading waits before the padded hero reveal without layout shift
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("essential portfolio content and final numbers remain readable", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await expect(page.locator("[data-hero-logo]")).toHaveCSS("clip-path", "none");
     await expect(page.locator(".display-heading")).toHaveCount(8);
     await expect(page.locator(".theme-metric--primary .visually-hidden")).toHaveText("250");
@@ -616,7 +594,7 @@ test.describe("without JavaScript", () => {
 
 test("ordinary circular corners keep Figma radii and one mask", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   const card = page.locator(".process-card").first();
   const radius = (page.viewportSize()?.width ?? 1000) <= 640 ? 26 : 80;
@@ -630,7 +608,7 @@ test("ordinary circular corners keep Figma radii and one mask", async ({ page })
 });
 
 test("icon frame lights move again without an unmasked original ring", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   const mobile = (page.viewportSize()?.width ?? 1000) <= 640;
   const compact = await page.locator(".workflow-scene--mobile").isVisible();
   const icons = [page.locator(compact ? ".workflow-scene--mobile .app-icon-frame" : ".workflow-scene--desktop .app-icon-frame").first(), page.locator(".process-card__logo").first()];
@@ -650,7 +628,7 @@ test("icon frame lights move again without an unmasked original ring", async ({ 
 });
 
 test("scrollbar and stationary cursor follow sections during fast bidirectional scroll", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "full");
   const mobile = (page.viewportSize()?.width ?? 1000) <= 640;
   const point = { x: (page.viewportSize()?.width ?? 1000) / 2, y: (page.viewportSize()?.height ?? 800) * 0.4 };
@@ -669,10 +647,10 @@ test("scrollbar and stationary cursor follow sections during fast bidirectional 
   }
 });
 
-test("menu and language use the same smooth full-opacity font crossfade", async ({ page }) => {
+test("menu uses a smooth full-opacity font crossfade", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 1000) <= 640, "Desktop typeface hover");
-  await page.goto("/");
-  for (const [toggle, selector, close] of [["[data-menu-toggle]", ".menu-overlay nav a", "[data-menu-close]"], ["[data-language-toggle]", ".language-choice", "[data-language-close]"]]) {
+  await page.goto("/ru");
+  for (const [toggle, selector, close] of [["[data-menu-toggle]", ".menu-overlay nav a", "[data-menu-close]"]]) {
     await page.locator(toggle).click();
     const control = page.locator(selector).first();
     const label = control.locator(".morph-label:visible");
@@ -690,7 +668,7 @@ test("menu and language use the same smooth full-opacity font crossfade", async 
 });
 
 test("avatar ring and portrait have an opaque backing", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   await expect(page.locator(".avatar-button")).toHaveCSS("background-color", "rgb(0, 0, 0)");
   await expect(page.locator(".avatar-button")).toHaveCSS("border-radius", "50%");
   await expect(page.locator(".contact-avatar")).toHaveCSS("background-color", "rgb(0, 0, 0)");

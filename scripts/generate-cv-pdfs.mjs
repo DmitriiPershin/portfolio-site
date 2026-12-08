@@ -18,7 +18,7 @@ try {
     const width = layout === 'desktop' ? 1440 : 390;
     const key = `${lang}-${theme}-${layout}`;
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-    const response = await page.goto(`${base}/cv?lang=${lang}&theme=${theme}&view=pdf-${layout}`);
+    const response = await page.goto(`${base}/${lang}/cv?theme=${theme}&view=pdf-${layout}`);
     if (response?.status() !== 200) throw new Error(`CV preview failed: ${key}`);
     await page.evaluate(() => document.fonts.ready);
     await page.emulateMedia({ media: 'print' });

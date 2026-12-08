@@ -2,9 +2,10 @@ import { test, expect } from "@playwright/test";
 import cv from "../src/data/cv.json" with { type: "json" };
 
 test("CV follows the edited content, links and responsive composition", async ({ page }) => {
+  await page.emulateMedia({reducedMotion: "reduce"});
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  const response = await page.goto("/cv");
+  const response = await page.goto("/en/cv");
   expect(response?.status()).toBe(200);
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -19,7 +20,7 @@ test("CV follows the edited content, links and responsive composition", async ({
   await expect(page.locator("main")).not.toContainText("Telegram");
   await expect(page.getByRole("link", { name: "View project →" })).toHaveAttribute("href", cv.timer);
   for (const contact of await page.getByRole("link", { name: "Contact", exact: true }).all()) await expect(contact).toHaveAttribute("href", cv.contact);
-  for (const portfolio of await page.getByRole("link", { name: "View portfolio →" }).all()) await expect(portfolio).toHaveAttribute("href", "/");
+  for (const portfolio of await page.getByRole("link", { name: "View portfolio →" }).all()) await expect(portfolio).toHaveAttribute("href", "/en");
   await expect(page.locator("[data-pdf-download]")).toHaveCount(1);
   for (const download of await page.locator("[data-pdf-download]").all()) await expect(download).toBeEnabled();
   await page.locator("[data-pdf-download]").first().click();
@@ -27,6 +28,7 @@ test("CV follows the edited content, links and responsive composition", async ({
   await expect(page.locator('[data-pdf-format="desktop"]')).toHaveAttribute("href", "/cv/dmitrii-pershin-cv-en-dark-desktop.pdf");
   await expect(page.locator('[data-pdf-format="mobile"]')).toHaveAttribute("href", "/cv/dmitrii-pershin-cv-en-dark-mobile.pdf");
   await page.keyboard.press("Escape");
+  await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
   const width = page.viewportSize()!.width;
   const geometry = await page.evaluate(() => {
     const rect = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height }; };
@@ -47,7 +49,7 @@ test("header opens CV through a shrinking logo and browser back remains usable",
     const r=logo.getBoundingClientRect();
     sessionStorage.setItem("cv-flight-test",JSON.stringify({x:r.x,y:r.y,width:r.width,height:r.height,opacity:getComputedStyle(logo).opacity}));
   }));
-  await page.goto("/");
+  await page.goto("/en");
   await page.waitForFunction(() => document.documentElement.dataset.motion === "full");
   await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-hero-logo]")!).clipPath === "none");
   if(page.viewportSize()!.width<=640){
@@ -84,7 +86,7 @@ test("header opens CV through a shrinking logo and browser back remains usable",
 
 test("reduced motion keeps immediate CV navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion:"reduce" });
-  await page.goto("/");
+  await page.goto("/en");
   await page.locator("[data-cv-link]").click();
   await page.waitForURL("**/cv");
   await expect(page.locator(".cv-route-transition")).toHaveCount(0);
@@ -93,7 +95,7 @@ test("reduced motion keeps immediate CV navigation", async ({ page }) => {
 test("CV is accessible without JavaScript and at narrow widths", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled:false, viewport:{width:320,height:640} });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/en");
   await page.locator("[data-cv-link]").click();
   await expect(page).toHaveURL(/\/cv$/);
   await expect(page.getByRole("heading", { name:"Premium Exchanger" })).toBeVisible();
@@ -102,16 +104,14 @@ test("CV is accessible without JavaScript and at narrow widths", async ({ browse
 });
 
 
-test("CV language and theme preserve each other and the PDF format choice", async ({ page }) => {
-  await page.goto("/cv");
+test("Russian CV preserves its language and PDF format choice across theme changes", async ({ page }) => {
+  await page.goto("/ru/cv");
   await expect(page.locator("html")).toHaveAttribute("data-cv-theme", "dark");
-  await expect(page.locator(".cv-summary")).toContainText("around 20 years");
+  await expect(page.locator(".cv-summary")).toContainText("около 20 лет опыта в дизайне");
   await expect(page.locator(".cv-control--theme img")).toHaveAttribute("src", "/assets/cv-theme-light.svg");
-  await page.getByRole("link", {name:"Switch to light theme"}).click();
+  await page.getByRole("link", {name:"Включить светлую тему"}).click();
   await expect(page.locator("html")).toHaveAttribute("data-cv-theme", "light");
   await expect(page.locator(".cv-control--theme img")).toHaveAttribute("src", "/assets/cv-theme-dark.svg");
-  await page.getByRole("button", {name:"Choose language"}).click();
-  await page.locator('[data-language-option="ru"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.locator("html")).toHaveAttribute("data-cv-theme", "light");
   await expect(page.locator(".cv-summary")).toContainText("около 20 лет опыта в дизайне");
@@ -131,8 +131,8 @@ test("CV language and theme preserve each other and the PDF format choice", asyn
 });
 
 
-test("CV theme interpolates without reload and both overlays match portfolio behaviour", async ({ page }) => {
-  await page.goto("/cv");
+test("CV theme interpolates without reload and section menu matches portfolio behaviour", async ({ page }) => {
+  await page.goto("/en/cv");
   await page.locator("html[data-cv-controls-ready]").waitFor();
   await page.evaluate(() => (window as Window & { cvIdentity?: object }).cvIdentity = {});
   await page.locator(".cv-control--theme").click();
@@ -148,17 +148,12 @@ test("CV theme interpolates without reload and both overlays match portfolio beh
   expect(await page.evaluate(() => Boolean((window as Window & { cvIdentity?: object }).cvIdentity))).toBe(true);
   await page.locator("[data-menu-toggle]").click();
   await expect(page.locator("[data-menu-overlay]")).toHaveAttribute("aria-hidden", "false");
-  const choice=page.locator("[data-menu-overlay] a[href='/#focus']");
+  const choice=page.locator("[data-menu-overlay] a[href='/en#focus']");
   await expect(choice.locator("[data-morph-label]")).toBeVisible();
   if(page.viewportSize()!.width>640) await expect(choice.locator(".morph-label__base")).toHaveCSS("font-family", /Joyride Outline/);
-  await expect(choice).toHaveAttribute('href','/#focus');
+  await expect(choice).toHaveAttribute('href','/en#focus');
   await expect(page.locator('[data-menu-overlay] nav a')).toHaveCount(9);
   await page.keyboard.press('Escape');
-  await page.locator("[data-language-toggle]").click();
-  await expect(page.locator("[data-language-overlay]")).toHaveAttribute("aria-hidden", "false");
-  await page.locator('[data-language-option="ru"]').click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await expect(page.locator("[data-language-overlay]")).toHaveAttribute("aria-hidden", "true");
   expect(await page.evaluate(() => Boolean((window as Window & { cvIdentity?: object }).cvIdentity))).toBe(true);
   await expect(page.locator("html")).toHaveAttribute("data-cv-theme", "light");
   const scrollBefore=await page.evaluate(()=>scrollY);
@@ -176,10 +171,10 @@ test("CV theme interpolates without reload and both overlays match portfolio beh
 });
 
 test("CV toolbar stays aligned on return and the same logo expands smoothly", async ({page})=>{
-  await page.goto('/cv');await page.locator('html[data-cv-controls-ready]').waitFor();
-  const rects=await page.locator('[data-menu-toggle], [data-language-toggle]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
+  await page.goto('/en/cv');await page.locator('html[data-cv-controls-ready]').waitFor();
+  const rects=await page.locator('[data-menu-toggle], .floating-header__cv').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
   if(page.viewportSize()!.width<=640){
-    const original=await page.locator('.cv-wordmark img').boundingBox();await page.locator('.cv-profile [data-portfolio-link]').click();await page.waitForURL('**/');
+    const original=await page.locator('.cv-wordmark img').boundingBox();await page.locator('.cv-profile [data-portfolio-link]').click();await page.waitForURL('**/en');
     expect(await page.locator('.hero__logo img').boundingBox()).toEqual(original);await expect(page.locator('.cv-route-transition')).toHaveCount(0);return;
   }
   await page.locator('.cv-profile [data-portfolio-link]').click({noWaitAfter:true});
@@ -187,25 +182,18 @@ test("CV toolbar stays aligned on return and the same logo expands smoothly", as
   const start=await page.locator('.cv-route-transition__logo').evaluate(el=>el.getBoundingClientRect().width);
   await page.waitForTimeout(400);
   expect(await page.locator('.cv-route-transition__logo').evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(start);
-  await page.waitForURL('**/');
-  const arrived=await page.locator('[data-menu-toggle], [data-language-toggle]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
-  // Main markup orders language/menu; compare by position rather than DOM order.
+  await page.waitForURL('**/en');
+  const arrived=await page.locator('[data-menu-toggle], .floating-header__cv').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};}));
   expect(arrived.sort((a,b)=>a.x-b.x||a.y-b.y)).toEqual(rects.sort((a,b)=>a.x-b.x||a.y-b.y));
   await expect(page.locator('.hero__logo img')).toHaveCSS('visibility','visible');
   expect(await page.evaluate(()=>scrollY)).toBe(0);
 });
 
 test("pickers are viewport-centred, contacts share one overlay and wheel scrolling is locked", async ({page})=>{
-  for(const route of ['/','/cv?theme=light']) {
+  for(const route of ['/en','/en/cv?theme=light']) {
     await page.goto(route);await page.evaluate(()=>document.fonts.ready);
-    if(route==='/')await page.waitForFunction(()=>document.documentElement.dataset.motion==='full');
-    await page.locator('[data-language-toggle]').click();
-    const box=await page.locator('[data-language-overlay] .language-dialog').boundingBox();
-    expect(Math.abs(box!.y+box!.height/2-page.viewportSize()!.height/2)).toBeLessThan(1);
-    expect(Math.abs(box!.x+box!.width/2-page.viewportSize()!.width/2)).toBeLessThan(1);
-    await expect(page.locator('[data-language-close] svg')).toBeVisible();
-    const y=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,900);await page.waitForTimeout(200);
-    expect(await page.evaluate(()=>scrollY)).toBe(y);await page.keyboard.press('Escape');
+    if(route==='/en')await page.waitForFunction(()=>document.documentElement.dataset.motion==='full');
+    const y=await page.evaluate(()=>scrollY);
     const contact=page.locator('.avatar-button[data-contact-toggle]');await contact.click();
     await expect(page.locator('[data-contact-overlay]')).toHaveAttribute('aria-hidden','false');
     await expect(page.locator('[data-contact-overlay] a[href="mailto:pershindmitrii@gmail.com"]')).toBeVisible();

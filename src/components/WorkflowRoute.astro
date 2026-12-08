@@ -13,7 +13,7 @@ const labels = {
 const label = labels[name];
 // Preserve the exact Figma connector and chip. Only its outlined label becomes live text.
 const svg = ({ context: contextSvg, interpretation: interpretationSvg, styles: stylesSvg })[name]
-  .replace(/<path id="Label"[^>]*\/>/, `<text class="workflow-route__label" x="${label.x}" y="${label.y}" transform="rotate(${label.rotation} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="central"><tspan data-locale="ru">${label.ru}</tspan><tspan data-locale="en" hidden>${label.en}</tspan></text>`)
+  .replace(/<path id="Label"[^>]*\/>/, `<text class="workflow-route__label" x="${label.x}" y="${label.y}" transform="rotate(${label.rotation} ${label.x} ${label.y})" text-anchor="middle" dominant-baseline="central"><tspan data-locale="${Astro.locals.language}">${label[Astro.locals.language]}</tspan></text>`)
   .replace(/id="([^"]+)"/g, `id="route-${name}-$1"`)
   .replace(/url\(#([^)]*)\)/g, `url(#route-${name}-$1)`);
 ---

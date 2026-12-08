@@ -1,4 +1,5 @@
 ---
+const language = Astro.locals.language;
 import GlowIcon from "./GlowIcon.astro";
 import DisplayHeading from "./DisplayHeading.astro";
 import RollingNumber from "./RollingNumber.astro";
@@ -21,8 +22,8 @@ const metrics = [
       <DisplayHeading text="INTERFACES" mobileLines={["INTER", "FACES"]} tone="pink" nodeId="358:858" />
     </div>
     <p class="section-headline localized-copy interfaces__headline" data-reveal="copy">
-      <span data-locale="ru">Сделал редизайн панели управления обменником</span>
-      <span data-locale="en" hidden>Redesigned the exchange management dashboard</span>
+      {language === "ru" && <span data-locale="ru">Сделал редизайн панели управления обменником</span>}
+      {language === "en" && <span data-locale="en">Redesigned the exchange management dashboard</span>}
     </p>
   </div>
 
@@ -30,7 +31,7 @@ const metrics = [
     {metrics.map(([value, ru, en], index) => (
       <article class:list={["interface-metric", "interactive-card", `interface-metric--${index + 1}`]} data-card-reveal>
         <strong class="joyride-metric"><RollingNumber value={value} /></strong>
-        <p><span data-locale="ru">{ru}</span><span data-locale="en" hidden>{en}</span></p>
+        <p>{language === "ru" && <span data-locale="ru">{ru}</span>}{language === "en" && <span data-locale="en">{en}</span>}</p>
       </article>
     ))}
   </div>

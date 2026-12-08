@@ -10,7 +10,9 @@ Hiring managers, design leaders, founders, and product teams evaluating senior p
 
 ## Current scope
 
-The EN/RU `/cv` page uses the edited Figma layout (`584:3` / `584:4`) with the exact supplied SVG. Its current interactions, shared header/mobile logo geometry and PDF export rules are canonical in [motion-system.md](docs/motion-system.md) and README. Explicit PDF publication authorization remains valid. Career copy and NDA constraints are unchanged.
+The localized CV at `/en/cv` and `/ru/cv` uses the edited Figma layout (`584:3` / `584:4`) with the exact supplied SVG. Its current interactions, shared header/mobile logo geometry and PDF export rules are canonical in [motion-system.md](docs/motion-system.md) and README. Explicit PDF publication authorization remains valid. Career copy and NDA constraints are unchanged.
+
+Portfolio URLs `/en` and `/ru` select the locale on the server. Internal links stay in that locale. See [locale routing decision](decisions.md#2026-12-08---use-the-url-to-select-portfolio-language).
 
 The full Russian desktop and mobile portfolio is implemented, with an English content layer:
 
@@ -43,7 +45,7 @@ The full Russian desktop and mobile portfolio is implemented, with an English co
 - Shared navigation/avatar/route behaviour follows the current decisions in `docs/motion-system.md` (updated2026-10-15). In particular, mobile headers scroll with the document; desktop controls preserve their slots. Avatar hides over final contacts and non-contact overlays; the contact overlay retains its separate mobile portrait.
 - AI Workflow desktop connector geometry and `150/54 px` application frames are exact local Figma exports. The three localized route labels may be replaced with live SVG text inside the same original chip. Never overlay another translated chip.
 - One painted contour per card/icon, including dashed Context. Keep Figma radius NUMBERS but use ordinary circular corners, explicitly overriding corner smoothing at Dmitrii's request (2026-09-05 motion revision). A stationary authored gradient and moving conic light share ONE mask. App/Process artwork is preserved at original scale while its baked outer frame is clipped away before rendering the replacement contour. Raw paint/effect evidence remains in `reports/figma-border-audit-2026-09-05.md`.
-- Menu and language hover use one live-text crossfade implementation at full control opacity and share the border response timing. Cursor colour must update while scrolling under a stationary pointer, not only on pointermove. Scrollbar colour follows the reading section; native OS scrollbar visibility is respected. Avatar backing is opaque.
+- Menu and PDF picker hover use one live-text crossfade implementation at full control opacity and share the border response timing. Cursor colour must update while scrolling under a stationary pointer, not only on pointermove. Scrollbar colour follows the reading section; native OS scrollbar visibility is respected. Avatar backing is opaque.
 - Theme Builders and Interfaces metrics use live, accessible Joyride WIDE text. Fine-motion mode animates each digit through one complete ribbon on scroll; reduced-motion and no-JavaScript modes expose the final value immediately.
 - Layout spacing and radii follow semantic tokens documented in `reports/figma-spacing-radius-audit-2026-08-30.md`; decorative artwork radii are not layout tokens.
 - LINE Seed JP is self-hosted under SIL OFL 1.1.

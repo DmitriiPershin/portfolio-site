@@ -11,6 +11,8 @@
 
 ## Resolved
 
+- 2026-12-08: The CV geometry test read viewport-relative logo coordinates after opening the PDF picker, when Playwright could have scrolled the page to the trigger. It now resets scroll before measuring layout and tests geometry in reduced motion; the separate motion tests still exercise the animated path.
+
 - Historical, superseded2026-10-15: the2026-10-14 PDF-only LINE font workaround rendered lowercase shapes. Latest user decision restores the same typography as ENG/RUS; see `docs/motion-system.md`.
 
 - 2026-10-14 (system refinement): Light burger strokes were5px below the dark SVG’s ink although both button rectangles matched. Pixel-row regression verifies the optical offset. Theme icon scale/rotation is removed.

@@ -1,4 +1,5 @@
 ---
+const language = Astro.locals.language;
 import GlowIcon from "./GlowIcon.astro";
 import DisplayHeading from "./DisplayHeading.astro";
 
@@ -55,8 +56,8 @@ const cards = [
       <DisplayHeading text="PROCESS & AI" mobileLines={["PROCESS", "& AI"]} tone="green" nodeId="358:778" />
     </div>
     <p class="section-headline localized-copy process__headline" data-reveal="copy">
-      <span data-locale="ru">Использую AI, как часть дизайн-процесса <br />и способ создания инструментов для работы</span>
-      <span data-locale="en" hidden>I use AI as part of the design process <br />and as a way to build tools for work</span>
+      {language === "ru" && <span data-locale="ru">Использую AI, как часть дизайн-процесса <br />и способ создания инструментов для работы</span>}
+      {language === "en" && <span data-locale="en">I use AI as part of the design process <br />and as a way to build tools for work</span>}
     </p>
   </div>
 
@@ -64,15 +65,15 @@ const cards = [
     {cards.map((card, index) => (
       <article class="process-card interactive-card" data-card-reveal data-detail-card data-node-id={card.nodeId}>
         <div class="process-card__content">
-          <h3><span data-locale="ru">{card.ru}</span><span data-locale="en" hidden>{card.en}</span></h3>
+          <h3>{language === "ru" && <span data-locale="ru">{card.ru}</span>}{language === "en" && <span data-locale="en">{card.en}</span>}</h3>
           <div class="process-card__details" id={`process-detail-${index}`}>
             {card.bulletsRu ? (
               <>
-                <ul data-locale="ru" data-node-id={index === 0 ? "358:791" : undefined}>{card.bulletsRu.map((item) => <li>{item}</li>)}</ul>
-                <ul data-locale="en" hidden>{card.bulletsEn?.map((item) => <li>{item}</li>)}</ul>
+                {language === "ru" && <ul data-locale="ru" data-node-id={index === 0 ? "358:791" : undefined}>{card.bulletsRu.map((item) => <li>{item}</li>)}</ul>}
+                {language === "en" && <ul data-locale="en">{card.bulletsEn?.map((item) => <li>{item}</li>)}</ul>}
               </>
             ) : (
-              <p><span data-locale="ru">{card.bodyRu}</span><span data-locale="en" hidden>{card.bodyEn}</span></p>
+              <p>{language === "ru" && <span data-locale="ru">{card.bodyRu}</span>}{language === "en" && <span data-locale="en">{card.bodyEn}</span>}</p>
             )}
           </div>
         </div>
@@ -80,7 +81,7 @@ const cards = [
           <img src={card.icon} alt="" width="150" height="150" />
         </span>
         <button class="more-button" type="button" aria-expanded="false" aria-controls={`process-detail-${index}`} data-details-toggle>
-          <span data-locale="ru">Подробнее</span><span data-locale="en" hidden>Details</span>
+          {language === "ru" && <span data-locale="ru">Подробнее</span>}{language === "en" && <span data-locale="en">Details</span>}
         </button>
       </article>
     ))}

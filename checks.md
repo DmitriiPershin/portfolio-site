@@ -1,5 +1,13 @@
 # Checks
 
+## Locale routing — 2026-12-08 (current)
+
+- Run the production build and the full desktop/tablet/mobile suite. `localized-routes.spec.ts` covers direct locale routes, stale cookies and conflicting language preferences, same-language CV navigation with JavaScript off, and legacy redirects with query/anchor preservation.
+- Check the localized share metadata, CV theme/PDF controls and all eight published PDF hashes. Repeat the checks against Railway production after deployment.
+- Dmitrii: open `/ru` and `/en` on phone and desktop. From each, open CV and return to the portfolio. Confirm the layout and language remain correct and there is no language switcher.
+
+Earlier language-selector, globe geometry and language-negotiation checks below are historical. The locale route is now authoritative; negotiation applies only to redirects.
+
 ## Technical checks run by the agent
 
 1. `npm run check` and `npm run build`: Astro/TypeScript diagnostics and production server build.

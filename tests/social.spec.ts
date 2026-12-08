@@ -11,18 +11,20 @@ test('crawlers receive localized route metadata and exact public Figma assets wi
   test.skip(testInfo.project.name!=='chromium','HTTP metadata/asset matrix is viewport independent');
   const context=await browser.newContext({javaScriptEnabled:false});
   const page=await context.newPage();
-  for(const route of ['/','/cv']) for(const language of ['en','ru'] as const){
-    const response=await request.get(`${route}?lang=${language}`,{headers:{'Accept-Language':language==='en'?'ru':'en','User-Agent':'facebookexternalhit/1.1'}});
+  for(const suffix of ['','/cv']) for(const language of ['en','ru'] as const){
+    const route=`/${language}${suffix}`;
+    const response=await request.get(route,{headers:{'Accept-Language':language==='en'?'ru':'en','User-Agent':'facebookexternalhit/1.1'}});
     expect(response.ok()).toBeTruthy();
     await page.setContent(await response.text());
-    const data=copy[language],cv=route==='/cv';
+    const data=copy[language],cv=suffix==='/cv';
     const title=`${data.name} — ${cv?'CV | ':''}Senior Product Designer`;
     const description=`${cv?'CV: ':''}${data.description}`;
     await expect(page).toHaveTitle(title);
     for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])await expect(page.locator(selector)).toHaveAttribute('content',title);
     for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]'])await expect(page.locator(selector)).toHaveAttribute('content',description);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://pershindmitrii.com${route}?lang=${language}`);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content',`https://pershindmitrii.com${route}?lang=${language}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',`https://pershindmitrii.com${route}`);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content',`https://pershindmitrii.com${route}`);
+    for (const locale of ['en','ru']) await expect(page.locator(`link[rel="alternate"][hreflang="${locale}"]`)).toHaveAttribute('href',`https://pershindmitrii.com/${locale}${suffix}`);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content',data.locale);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://pershindmitrii.com/assets/og-image.png');
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content','summary_large_image');
@@ -37,16 +39,4 @@ test('crawlers receive localized route metadata and exact public Figma assets wi
     else {expect(bytes.toString()).toContain('width="150"');expect(bytes.toString()).not.toMatch(/<text|https?:\/\/(?!www.w3.org)/);}
   }
   await context.close();
-});
-
-for(const route of ['/','/cv']) test(`share copy follows in-place language changes on ${route}`,async({page})=>{
-  await page.goto(`${route}?lang=en`);await page.emulateMedia({reducedMotion:'reduce'});
-  for(const language of ['ru','en'] as const){
-    await page.locator('[data-language-toggle]').click();
-    await page.locator(`[data-language-option="${language}"]`).click();
-    await expect(page.locator('html')).toHaveAttribute('lang',language);
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content',`${copy[language].name} — ${route==='/cv'?'CV | ':''}Senior Product Designer`);
-    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content',copy[language].locale);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content',`https://pershindmitrii.com${route}?lang=${language}`);
-  }
 });
