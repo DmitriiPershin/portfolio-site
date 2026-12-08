@@ -4,6 +4,8 @@
 
 ## Open
 
+- 2026-12-08 — The localized-routes Railway build still reports dependency advisories (runtime install: 2 moderate, 8 high, 1 critical). Dependency manifests are unchanged; triage remains separate from the locale release. See [release log](docs/test-log-2026-12-08-localized-routes.md).
+
 - 2026-10-15 — Dependency advisory triage: Railway install and `npm audit --omit=dev` report9 production advisories (1critical,7high,1moderate). Evidence: `docs/dependency-audit-2026-10-15.json`; Railway build log in `docs/cv-polish-railway-build-2026-10-15.txt`. The critical Astro advisory concerns processing untrusted AVIF images ([upstream advisory](https://github.com/advisories/GHSA-26w7-cxv4-gfx2)); this site uses raw public assets and has no `astro:assets` imports or emitted image-optimization page. This is an advisory finding,not a demonstrated exploit in this application. Other advisory paths still need triage; dependencies were not changed by the CV styling task.
 
 - Final spacing values remain provisional until Dmitrii reviews the deployed desktop and mobile renders against Figma.
